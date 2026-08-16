@@ -34,38 +34,63 @@
             maintainers = with maintainers; [ ];  # optional
           };
         };
+        kubectl-netshoot = pkgs.buildGoModule rec {
+          pname = "kubectl-netshoot";
+          version = "0.2.0";
+          src = pkgs.fetchFromGitHub {
+            owner = "nilic";
+            repo = "kubectl-netshoot";
+            rev = "v${version}";
+            sha256 = "sha256-4D3cW1g9JWVLuw2xw8kv3ceS9Kg+p4Fu/fz3DCIZHMc=";
+          };
+          doCheck = false;
+          #vendorHash = pkgs.lib.fakeHash;
+          vendorHash = "sha256-x8Jvi+RX63wpyICI2GHqDTteV877evzfCxZDOnkBDWA=";
+          subPackages = [ "." ];
+          meta = with pkgs.lib; {
+            description = "A kubectl plugin for network troubleshooting in Kubernetes clusters.";
+            homepage = "https://github.com/nilic/kubectl-netshoot";
+          };
+        };
       in {
         devShells.default = pkgs.mkShell {
           name = "kubernetes-shell";
 
           buildInputs = with pkgs; [
             bitwarden-cli
+            cilium-cli
+            nfs-utils
             minijinja
             kustomize
             helmfile
             talosctl
-            cilium-cli
-            helm-ls
             just-lsp
-            fluxcd
             k8shelm
-            sops
             openbao
-            k9s
+            helm-ls
+            fluxcd
+            yq-go
+            kopia
             just
+            sops
             vals
+            k9s
             gum
             jq
-            yq-go
           ] ++ [
             kubectl
             kubescape
             # Kubectl addons
             kubectl-cnpg
             kubectl-graph
+            kubectl-images
+            kubectl-explore
+            kubectl-netshoot
           ];
 
           shellHook = ''
+            source <(talosctl completion zsh)
+            source <(cilium completion zsh)
             echo "Ready!"
           '';
         };
