@@ -11,3 +11,4 @@ talos/talos-v1.13.2-fadf0915.iso
 kopia/
 main.old/
 *.iso
+.claude/worktrees
