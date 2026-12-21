@@ -14,7 +14,7 @@ spec:
           name: kopiur-repository-secret
           namespace: kopiur-system
       bucket: kopiur
-      endpoint: xenia.zynthovian.xyz:9000
+      endpoint: apollon.zynthovian.xyz:9000
       region: us-east-1
       tls:
         caBundleRef:

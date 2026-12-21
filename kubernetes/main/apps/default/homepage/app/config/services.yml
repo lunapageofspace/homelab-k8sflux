@@ -1,13 +1,13 @@
 ---
 - Secrets Management:
     - OpenBao:
-        href: https://xenia.zynthovian.xyz:8200
+        href: https://apollon.zynthovian.xyz:8200
         description: >
             open source, community-driven secrets manager and
             fork of Vault managed by the Linux Foundation's OpenSSF
 - Storage Management:
     - RustFS:
-        href: https://xenia.zynthovian.xyz:9001
+        href: https://apollon.zynthovian.xyz:9001
         description: Reliable distributed file system
 - Network Management:
     - Gluetun:

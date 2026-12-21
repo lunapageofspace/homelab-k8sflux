@@ -30,7 +30,7 @@ spec:
         volumeSource:
           nfs:
             path: /srv/media/Archives/Kopia
-            server: xenia.zynthovian.xyz
+            server: apollon.zynthovian.xyz
     repository: ${APP}-volsync-secret
     sourceIdentity:
       sourceName: ${APP}

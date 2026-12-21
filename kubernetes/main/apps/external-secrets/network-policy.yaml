@@ -8,7 +8,7 @@ spec:
   endpointSelector: {}
   egress:
     - toFQDNs:
-        - matchName: "xenia.zynthovian.xyz" # confirmed in the ClusterSecretStore
+        - matchName: "apollon.zynthovian.xyz" # confirmed in the ClusterSecretStore
       toPorts:
         - ports:
             - port: "8200" # OpenBao/Vault API, confirmed

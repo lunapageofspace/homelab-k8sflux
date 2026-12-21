@@ -61,7 +61,7 @@ spec:
         existingClaim: "{{ .Release.Name }}"
       media:
         type: nfs
-        server: xenia.zynthovian.xyz
+        server: apollon.zynthovian.xyz
         path: /srv/media/
         globalMounts:
           - path: /media/Series
