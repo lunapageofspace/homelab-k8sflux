@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/gethomepage/homepage
-              tag: main@sha256:fc699c09c620d4782f94fa9012be67364d9e3854add02e1e93bf76d808b6958c
+              tag: main@sha256:86da2b9af194d12c4de8db2fb4bd3beb8f9f86eca8d45218caebb96ebb6b1de5
             env:
               TZ: America/New_York
               HOMEPAGE_ALLOWED_HOSTS: "*"
