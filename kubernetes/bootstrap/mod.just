@@ -94,9 +94,24 @@ openbao:
     TOKEN="$(kubectl create token openbao-reviewer -n external-secrets --duration=87600h)"
     CA_CERT="$(talosctl cat /etc/kubernetes/pki/ca.crt)"
 
+    # Set up token-reviewer jwt auth between the cluseter and bao
+    bao auth enable kubernetes || true
     if ! bao write auth/kubernetes/config \
         kubernetes_host="https://k8s.zynthovian.xyz:6443" \
         kubernetes_ca_cert=@<(echo "$CA_CERT") \
         token_reviewer_jwt=@<(echo "$TOKEN"); then
-        just log fatal "Failed to write OpenBAO Kubernetes auth config" "stage" "$(basename "$0")"
+            just log fatal "Failed to write OpenBAO Kubernetes auth config" "stage" "$(basename "$0")"
     fi
+
+    # Add the role that eso uses to the auth config
+    ESO_ROLE="$(kubectl -n external-secrets get deploy external-secrets -o jsonpath='{.spec.template.spec.serviceAccountName}')"
+    if ! bao write auth/kubernetes/role/$ESO_ROLE \
+        bound_service_account_names=$ESO_ROLE \
+        bound_service_account_namespaces=$ESO_ROLE \
+        policies=$ESO_ROLE-reader \
+        ttl=1h; then
+            just log fatal "Failed to write OpenBAO Kubernetes role" "stage" "$(basename "$0")"
+    fi
+
+    echo 'path "kubernetes/data/*" { capabilities = ["read"] }' \
+        | bao policy write external-secrets-reader -
