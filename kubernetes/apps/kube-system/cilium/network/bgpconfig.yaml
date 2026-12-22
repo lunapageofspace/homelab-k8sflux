@@ -1,14 +1,4 @@
 ---
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumloadbalancerippool_v2.json
-apiVersion: cilium.io/v2
-kind: CiliumLoadBalancerIPPool
-metadata:
-  name: pool
-spec:
-  allowFirstLastIPs: "No"
-  blocks:
-    - cidr: 10.250.0.0/23
----
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumbgpadvertisement_v2.json
 apiVersion: cilium.io/v2
 kind: CiliumBGPAdvertisement
@@ -57,19 +47,3 @@ spec:
           peerAddress: 172.22.0.1
           peerConfigRef:
             name: l3-bgp-peer-config
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: kube-api
-  annotations:
-    external-dns.alpha.kubernetes.io/hostname: k8s.zynthovian.xyz
-    lbipam.cilium.io/ips: 10.250.0.255
-spec:
-  type: LoadBalancer
-  externalTrafficPolicy: Local
-  selector:
-    k8s-app: kube-apiserver
-    tier: control-plane
-  ports:
-    - port: 6443

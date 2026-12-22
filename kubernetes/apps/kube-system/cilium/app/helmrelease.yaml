@@ -15,7 +15,7 @@ spec:
       enabled: true
       bbr: true
     bpf:
-      datapathMode: netkit
+      datapathMode: veth
       masquerade: true
       preallocateMaps: true
     bpfClockProbe: true
@@ -29,47 +29,24 @@ spec:
       exclusive: false
     dashboards:
       enabled: true
-    devices: bond0
+    devices: ens+
     enableIPv4BIGTCP: true
-    encryption:
-      # Transparent WireGuard encryption for pod-to-pod traffic that
-      # crosses node boundaries (host-to-host on the wire). Requires
-      # in-kernel WireGuard support (Talos ships this by default).
-      #
-      # Known caveats to verify against this exact stack before promoting
-      # past `kubernetes/testing`:
-      #  - cilium/cilium#45950: pod -> local-node-IP can fail under
-      #    encryption.type=wireguard in some 1.19 configs.
-      #  - With loadBalancer.mode: dsr (as set below), north-south traffic
-      #    redirected between nodes in non-Geneve DSR dispatch isn't
-      #    encrypted by this feature — only east-west pod-to-pod is
-      #    guaranteed here.
-      #  - Interaction with bpf.datapathMode: netkit hasn't been verified
-      #    against your Cilium version; watch `cilium encrypt status` on
-      #    each node after rollout.
-      enabled: true
-      type: wireguard
-      # Only encrypts pod-to-pod. Set to true for node-to-node/pod-to-node
-      # too (kubelet health checks, etc.) once pod-to-pod is confirmed
-      # working.
-      nodeEncryption: false
     endpointRoutes:
       enabled: true
     envoy:
       enabled: false
-    hubble:
-      enabled: true
-      # Relay/UI are deployed separately (see ../hubble/app/helmrelease.yaml)
-      # so bootstrap doesn't wait on Hubble pods to become Ready before the
-      # CNI those pods themselves depend on has finished coming up.
-      relay:
-        enabled: false
-      ui:
-        enabled: false
+    #hubble:
+    #  enabled: true
+    #  relay:
+    #    enabled: true
+    #    rollOutPods: true
+    #  ui:
+    #    enabled: true
+    #    rollOutPods: true
     ipam:
       mode: kubernetes
     ipv4NativeRoutingCIDR: 10.42.0.0/16
-    k8sServiceHost: 127.0.0.1
+    k8sServiceHost: 127.0.0.1 #? QUESTION
     k8sServicePort: 7445
     kubeProxyReplacement: true
     kubeProxyReplacementHealthzBindAddr: 0.0.0.0:10256
@@ -91,12 +68,6 @@ spec:
       rollOutPods: true
     pmtuDiscovery:
       enabled: true
-    # Cluster-wide audit-only enforcement while the new CiliumNetworkPolicy /
-    # CiliumClusterwideNetworkPolicy set rolls out: policies are evaluated
-    # and logged (visible in Hubble as would-be drops) but nothing is
-    # actually dropped. Flip to `false` once verified, or these policies
-    # provide no real protection.
-    policyAuditMode: true
     prometheus:
       enabled: true
       serviceMonitor:

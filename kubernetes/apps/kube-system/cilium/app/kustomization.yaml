@@ -5,6 +5,4 @@ kind: Kustomization
 resources:
   - ./grafanadashboard.yaml
   - ./helmrelease.yaml
-  - ./network-policy-baseline.yaml
-  - ./networking.yaml
   - ./ocirepository.yaml
