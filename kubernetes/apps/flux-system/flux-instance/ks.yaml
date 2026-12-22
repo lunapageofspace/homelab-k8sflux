@@ -8,7 +8,7 @@ spec:
   dependsOn:
     - name: flux-operator
   interval: 1h
-  path: ./kubernetes/main/apps/flux-system/instance/app
+  path: ./kubernetes/main/apps/flux-system/flux-instance/app
   prune: true
   sourceRef:
     kind: GitRepository
@@ -26,7 +26,7 @@ spec:
   dependsOn:
     - name: flux-instance
   interval: 1h
-  path: ./kubernetes/main/apps/flux-system/instance/roots
+  path: ./kubernetes/main/apps/flux-system/flux-instance/roots
   prune: true
   sourceRef:
     kind: GitRepository
