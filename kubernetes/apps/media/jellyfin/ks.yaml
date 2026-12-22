@@ -8,7 +8,7 @@ spec:
   components:
     - ../../../../components/kopiur/backup
   interval: 1h
-  path: ./kubernetes/main/apps/media/jellyfin/app
+  path: ./kubernetes/apps/media/jellyfin/app
   postBuild:
     substitute:
       APP: jellyfin

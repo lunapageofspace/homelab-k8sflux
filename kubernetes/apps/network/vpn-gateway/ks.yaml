@@ -6,7 +6,7 @@ metadata:
   name: vpn-gateway
 spec:
   interval: 1h
-  path: ./kubernetes/main/apps/network/vpn-gateway/app
+  path: ./kubernetes/apps/network/vpn-gateway/app
   prune: true
   sourceRef:
     kind: GitRepository

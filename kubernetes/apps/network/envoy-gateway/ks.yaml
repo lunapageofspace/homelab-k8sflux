@@ -8,7 +8,7 @@ spec:
   dependsOn:
     - name: certificates-request
   interval: 1h
-  path: ./kubernetes/main/apps/network/envoy-gateway/app
+  path: ./kubernetes/apps/network/envoy-gateway/app
   prune: true
   sourceRef:
     kind: GitRepository

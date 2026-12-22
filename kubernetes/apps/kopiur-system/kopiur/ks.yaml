@@ -11,7 +11,7 @@ spec:
       name: kopiur
       namespace: kopiur-system
   interval: 1h
-  path: ./kubernetes/main/apps/kopiur-system/kopiur/app
+  path: ./kubernetes/apps/kopiur-system/kopiur/app
   prune: true
   sourceRef:
     kind: GitRepository
@@ -29,7 +29,7 @@ spec:
   dependsOn:
     - name: kopiur
   interval: 1h
-  path: ./kubernetes/main/apps/kopiur-system/kopiur/repo
+  path: ./kubernetes/apps/kopiur-system/kopiur/repo
   prune: true
   sourceRef:
     kind: GitRepository

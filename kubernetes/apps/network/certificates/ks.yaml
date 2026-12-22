@@ -6,7 +6,7 @@ metadata:
   name: certificates-request
 spec:
   interval: 1h
-  path: ./kubernetes/main/apps/network/certificates/request
+  path: ./kubernetes/apps/network/certificates/request
   prune: true
   sourceRef:
     kind: GitRepository

@@ -6,7 +6,7 @@ metadata:
   name: cnpg
 spec:
   interval: 1h
-  path: ./kubernetes/main/apps/cnpg/cnpg/app
+  path: ./kubernetes/apps/cnpg/cnpg/app
   prune: true
   sourceRef:
     kind: GitRepository

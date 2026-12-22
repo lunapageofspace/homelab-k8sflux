@@ -6,7 +6,7 @@ metadata:
   name: longhorn
 spec:
   interval: 1h
-  path: ./kubernetes/main/apps/longhorn-system/longhorn/app
+  path: ./kubernetes/apps/longhorn-system/longhorn/app
   prune: true
   sourceRef:
     kind: GitRepository
@@ -21,7 +21,7 @@ metadata:
   name: longhorn-config-patches
 spec:
   interval: 1h
-  path: ./kubernetes/main/apps/longhorn-system/longhorn/patches
+  path: ./kubernetes/apps/longhorn-system/longhorn/patches
   prune: true
   dependsOn:
     - name: longhorn

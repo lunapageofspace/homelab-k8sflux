@@ -6,7 +6,7 @@ metadata:
   name: edns-bind
 spec:
   interval: 1h
-  path: ./kubernetes/main/apps/network/edns-bind/app
+  path: ./kubernetes/apps/network/edns-bind/app
   prune: true
   sourceRef:
     kind: GitRepository
