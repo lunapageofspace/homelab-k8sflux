@@ -5,12 +5,9 @@ kind: HelmRelease
 metadata:
   name: coredns
 spec:
-  chart:
+  chartRef:
     kind: OCIRepository
-    spec:
-      url: oci://ghcr.io/coredns/charts/coredns
-      ref:
-        tag: 1.50.10
+    name: coredns
   interval: 1h
   values:
     replicaCount: 1
