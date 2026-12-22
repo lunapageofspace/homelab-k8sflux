@@ -14,12 +14,13 @@ kind: CiliumClusterwideNetworkPolicy
 metadata:
   name: default-deny-baseline
 spec:
+  enableDefaultDeny:
+    egress: false
+    ingress: false
   endpointSelector: {}
   ingress:
     - fromEntities:
         - host
-      # kubelet liveness/readiness/startup probes originate from the local
-      # node's "host" identity.
   egress:
     - toEndpoints:
         - matchLabels:
