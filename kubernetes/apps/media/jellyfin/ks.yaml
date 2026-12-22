@@ -6,13 +6,12 @@ metadata:
   name: jellyfin
 spec:
   components:
-    - ../../../../components/kopiur/backup
+    - ../../../../components/kopiur/statefulset
   interval: 1h
   path: ./kubernetes/apps/media/jellyfin/app
   postBuild:
     substitute:
       APP: jellyfin
-      KOPIUR_CAPACITY: 15Gi
   prune: true
   sourceRef:
     kind: GitRepository

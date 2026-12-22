@@ -9,7 +9,7 @@ spec:
     compressor: zstd
   mover:
     cache:
-      capacity: ${KOPIUR_CAPACITY:=5Gi}
+      capacity: 15Gi
       mode: Persistent
       storageClassName: longhorn
     securityContext:
@@ -17,7 +17,7 @@ spec:
       runAsGroup: ${KOPIUR_PGID:=1000}
   repository:
     kind: ClusterRepository
-    name: xenia
+    name: expanse
   retention:
     keepLatest: 3
     keepHourly: 24
@@ -25,5 +25,13 @@ spec:
     keepWeekly: 4
   sources:
     - pvc:
-        name: ${APP}
-  volumeSnapshotClassName: ${KOPIUR_SNAPSHOTCLASS:=longhorn}
+        name: ${KOPIUR_CLAIM:=config}-${APP}-0
+      # The Restore finds snapshots by this path, and the path of a StatefulSet claim differs.
+      sourcePathOverride: /pvc/${APP}
+  staging:
+    accessModes: ["${KOPIUR_STAGING_ACCESSMODES:=ReadWriteOnce}"]
+  verification:
+    quick:
+      schedule:
+        cron: H 3 * * *
+  volumeSnapshotClassName: ${KOPIUR_SNAPSHOTCLASS:=csi-ceph-blockpool}

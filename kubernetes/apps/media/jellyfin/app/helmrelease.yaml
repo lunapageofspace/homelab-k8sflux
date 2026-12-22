@@ -12,13 +12,14 @@ spec:
   values:
     controllers:
       jellyfin:
+        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
           app:
             image:
               repository: ghcr.io/jellyfin/jellyfin
-              tag: 10.11.11@sha256:45f648c382a0c8b552582fcea40e95cb17c5d475473a891cba0eb7523fb92112
+              tag: 2026122112@sha256:ef02eb18e9d3ef14eb5f1a0fd92e195417856bed6df6e5abd30528244257e65c
             probes:
               liveness:
                 enabled: true
@@ -31,15 +32,28 @@ spec:
             #  requests:
             #    cpu: 500m
             #    memory: 2400Mi
+        statefulset:
+          podManagementPolicy: Parallel
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 5Gi
+              storageClass: longhorn
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
-        fsGroup: 1000
+        runAsUser: 1002
+        runAsGroup: 1002
+        fsGroup: 1002
         fsGroupChangePolicy: OnRootMismatch
     service:
       app:
+        type: LoadBalancer
+        externalTrafficPolicy: Local
         ports:
           http:
             port: 8096
@@ -57,8 +71,6 @@ spec:
           - name: envoy-internal
             namespace: network
     persistence:
-      config:
-        existingClaim: "{{ .Release.Name }}"
       media:
         type: nfs
         server: apollon.zynthovian.xyz
@@ -73,9 +85,6 @@ spec:
           - path: /media/Music
             readOnly: true
             subPath: Music
-          - path: /media/Books
-            readOnly: true
-            subPath: Books
           - path: /media/Videos
             readOnly: true
             subPath: Videos
