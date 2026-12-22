@@ -9,6 +9,5 @@ components:
 
 resources:
   - ./namespace.yaml
-  - ./network-policy.yaml
-  # Flux Kustomizations
+  # - ./network-policy.yaml
   - ./jellyfin/ks.yaml

@@ -6,8 +6,7 @@ namespace: kube-system
 
 resources:
   - ./namespace.yaml
-  - ./network-policy.yaml
-  # Flux Kustomizations
+  # - ./network-policy.yaml
   - ./cilium/ks.yaml
   - ./hubble/ks.yaml
   - ./coredns/ks.yaml

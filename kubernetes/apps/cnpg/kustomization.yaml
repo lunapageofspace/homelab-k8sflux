@@ -6,6 +6,5 @@ namespace: cnpg
 
 resources:
   - ./namespace.yaml
-  - ./network-policy.yaml
-  # Flux Kustomizations
+  # - ./network-policy.yaml
   - ./cnpg/ks.yaml

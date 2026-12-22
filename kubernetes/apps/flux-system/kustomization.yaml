@@ -9,6 +9,6 @@ namespace: flux-system
 
 resources:
   - ./namespace.yaml
-  - ./network-policy.yaml
+  # - ./network-policy.yaml
   - ./flux-instance/ks.yaml
   - ./flux-operator/ks.yaml

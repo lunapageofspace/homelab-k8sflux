@@ -6,6 +6,5 @@ namespace: longhorn-system
 
 resources:
   - ./namespace.yaml
-  - ./network-policy.yaml
-  # Flux Kustomizations
+  # - ./network-policy.yaml
   - ./longhorn/ks.yaml

@@ -6,7 +6,6 @@ namespace: o11y
 
 resources:
   - ./namespace.yaml
-  - ./network-policy.yaml
-  # Flux Kustomizations
+  # - ./network-policy.yaml
   - ./kube-prometheus-stack/ks.yaml
   - ./grafana-operator/ks.yaml
