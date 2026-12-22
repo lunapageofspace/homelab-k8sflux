@@ -62,7 +62,7 @@ spec:
   provider:
     vault:
       server: "https://apollon.zynthovian.xyz:8200"
-      path: "kubernetes-main"
+      path: "kubernetes"
       version: "v2"
       auth:
         kubernetes:
