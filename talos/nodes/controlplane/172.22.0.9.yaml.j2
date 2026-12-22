@@ -1,0 +1,16 @@
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: talos-alpha
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+labels:
+  topology.kubernetes.io/zone: main
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+    diskSelector:
+        match: disk.dev_path == "/dev/vda"
+    wipe: false

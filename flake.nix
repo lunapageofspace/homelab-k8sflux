@@ -13,85 +13,46 @@
         pkgs = import nixpkgs {
           inherit system;
         };
-        # Override the default kubernetes-helm to use version 4.2.0
-        k8shelm = pkgs.buildGoModule rec {
-          pname = "kubernetes-helm";
-          version = "4.2.0";
-          src = pkgs.fetchFromGitHub {
-            owner = "helm";
-            repo = "helm";
-            rev = "v${version}";
-            #sha256 = pkgs.lib.fakeHash;
-            sha256 = "sha256-Wyihzf7KpnVuIdp5lmjhB7uLAGgtmI0TXYl29uaVC5Y=";
-          };
-          doCheck = false;
-          #vendorHash = pkgs.lib.fakeHash;
-          vendorHash = "sha256-QTDC0v0BPE3FoK9AAq1n2jWxOE9gB9OsoY2wnpcCDUQ=";
-          subPackages = [ "cmd/helm" ];
-          meta = with pkgs.lib; {
-            description = "The Kubernetes Package Manager";
-            homepage = "https://helm.sh/";
-            license = licenses.asl20;
-            maintainers = with maintainers; [ ];  # optional
-          };
-        };
-        kubectl-netshoot = pkgs.buildGoModule rec {
-          pname = "kubectl-netshoot";
-          version = "0.2.0";
-          src = pkgs.fetchFromGitHub {
-            owner = "nilic";
-            repo = "kubectl-netshoot";
-            rev = "v${version}";
-            sha256 = "sha256-4D3cW1g9JWVLuw2xw8kv3ceS9Kg+p4Fu/fz3DCIZHMc=";
-          };
-          doCheck = false;
-          #vendorHash = pkgs.lib.fakeHash;
-          vendorHash = "sha256-x8Jvi+RX63wpyICI2GHqDTteV877evzfCxZDOnkBDWA=";
-          subPackages = [ "." ];
-          meta = with pkgs.lib; {
-            description = "A kubectl plugin for network troubleshooting in Kubernetes clusters.";
-            homepage = "https://github.com/nilic/kubectl-netshoot";
-          };
-        };
+        # Nix's glibc can't reach the host's SSSD NSS, so cgo user lookups fail
+        # for AD users. Pure-Go os/user falls back to $USER/$HOME instead.
+        k9s = pkgs.k9s.overrideAttrs (old: {
+          tags = (old.tags or [ ]) ++ [ "osusergo" ];
+        });
       in {
         devShells.default = pkgs.mkShell {
           name = "kubernetes-shell";
 
-          buildInputs = with pkgs; [
-            bitwarden-cli
-            cilium-cli
-            nfs-utils
+          packages = with pkgs; [
             minijinja
-            kustomize
             helmfile
             talosctl
-            just-lsp
-            k8shelm
-            openbao
-            helm-ls
-            fluxcd
-            yq-go
-            kopia
+            cilium-cli
             just
+            just-lsp
+            fluxcd
             sops
+            openbao
             vals
-            k9s
             gum
             jq
-          ] ++ [
+            yq-go
+            k9s
+            hubble
+            krew
             kubectl
+            helm-ls
             kubescape
+            kustomize
             kubectl-cnpg
             kubectl-graph
-            kubectl-images
-            kubectl-explore
-            kubectl-netshoot
             kubelogin-oidc
+            kubernetes-helm
           ];
 
           shellHook = ''
-            source <(talosctl completion zsh)
-            source <(cilium completion zsh)
+            export TZ="America/Detroit"
+            export TZDIR="${pkgs.tzdata}/share/zoneinfo"
+            export PATH="$HOME/.krew/bin:$PATH"
             echo "Ready!"
           '';
         };

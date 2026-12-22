@@ -1,0 +1,8 @@
+creation_rules:
+    - path_regex: talos/.*\.sops\.ya?ml
+      pgp: >-
+        679225C4AA1E6B97E1CDC84C693FAB2227620021
+    - path_regex: .*\.sops\.ya?ml
+      encrypted_regex: ^(data|stringData)$
+      pgp: >-
+        679225C4AA1E6B97E1CDC84C693FAB2227620021

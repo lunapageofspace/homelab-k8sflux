@@ -1,0 +1,42 @@
+---
+machine:
+  type: controlplane
+  nodeLabels:
+    topology.kubernetes.io/zone: main
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: amd64-server-a2e7bb
+---
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: net0
+selector:
+  match: mac(link.permanent_addr) == "b8:85:84:a2:e7:bb"
+---
+apiVersion: v1alpha1
+kind: BondConfig
+name: bond0
+links:
+  - net0
+bondMode: active-backup
+mtu: 1500
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: bond0
+clientIdentifier: mac
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: longhorn
+provisioning:
+  diskSelector:
+    match: disk.wwid == 'naa.5002538f33351a89' && !system_disk
+  minSize: 1TB
+  grow: false
+encryption:
+  provider: luks2
+  keys:
+    - nodeID: {}
+      slot: 0

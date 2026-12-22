@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/helmfile
+environments:
+  default:
+    values:
+      # Overridden with an absolute path by the just recipes (--state-values-set).
+      # A relative path breaks readFile in templates/values.yaml.gotmpl.
+      - clusterRoot: "../.."
+templates:
+  default:
+    chart: '{{ (fromYaml (tpl (readFile "./templates/release.yaml.gotmpl") .)).chart }}'
+    version: '{{ (fromYaml (tpl (readFile "./templates/release.yaml.gotmpl") .)).version }}'
+    values:
+      - ./templates/values.yaml.gotmpl

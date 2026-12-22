@@ -1,35 +1,112 @@
+set default-list
+set default-script
+set quiet
+set export
 set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
-
-[group: 'Clusters']
-mod main "main"
-
-[group: 'Clusters']
-mod testing "testing"
 
 [private]
 default:
     just -l talos
 
+[confirm('Apply Talos config to ' + node + ' [y|N] ?')]
+[doc('Apply Talos config to a node')]
+apply-node node *args:
+    just talos render-config "{{ node }}" \
+    | talosctl -n "{{ node }}" apply-config -f /dev/stdin {{ args }}
+
 [doc('Download Talos machine image')]
 [script]
-download-image version="v1.13.5":
+download-image version:
     export SCHEMATIC="$(just talos schematic-id)"
     curl -fL --remove-on-error --retry 5 --retry-delay 5 --retry-all-errors --progress-bar \
         -o "{{ source_directory() }}/talos-{{ version }}-${SCHEMATIC:0:8}.iso" \
         "https://factory.talos.dev/image/${SCHEMATIC}/{{ version }}/metal-amd64.iso"
     just log info "Downloaded Talos" version "{{ version }}" schematic "${SCHEMATIC}"
 
-[doc('Download Talos secureboot machine image')]
-[script]
-download-secureboot-image version="v1.13.5":
-    export SCHEMATIC="$(just talos schematic-id)"
-    curl -fL --remove-on-error --retry 5 --retry-delay 5 --retry-all-errors --progress-bar \
-        -o "{{ source_directory() }}/talos-{{ version }}-${SCHEMATIC:0:8}-secureboot.iso" \
-        "https://factory.talos.dev/image/${SCHEMATIC}/{{ version }}/metal-amd64-secureboot.iso"
-    just log info "Downloaded Talos" version "{{ version }}" schematic "${SCHEMATIC}"
+[confirm('Reboot node ' + node + ' [y|N] ?')]
+[doc('Reboot a node')]
+reboot-node node:
+    talosctl -n {{ node }} reboot -m powercycle
+
+[doc('Render Talos config for a node')]
+render-config node:
+    schematic="$(just talos schematic-id)"
+    role="controlplane"
+    if [[ -f "{{ source_directory() }}/nodes/workers/{{ node }}.yaml.j2" ]]; then
+        role="workers"
+    fi
+    talosctl machineconfig patch <(just template "{{ source_directory() }}/cluster.yaml.j2" -D "schematic=${schematic}") \
+        -p @<(just template "{{ source_directory() }}/${role}.yaml.j2") \
+        -p @<(just template "{{ source_directory() }}/nodes/${role}/{{ node }}.yaml.j2")
+
+[confirm('Reset node ' + node + ' [y|N] ?')]
+[doc('Reset a node')]
+reset-node node *args:
+    talosctl -n "{{ node }}" reset --system-labels-to-wipe STATE --system-labels-to-wipe EPHEMERAL --system-labels-to-wipe u-local-hostpath --graceful=false {{ args }}
+
+[confirm('Shutdown node ' + node + ' [y|N] ?')]
+[doc('Shutdown a node')]
+shutdown-node node *args:
+    talosctl -n "{{ node }}" shutdown --force {{ args }}
+
+[confirm('Upgrade Kubernetes to ' + version + ' [y|N] ?')]
+[doc('Upgrade Kubernetes version on the cluster')]
+upgrade-k8s version:
+    talosctl -n "$(talosctl config info -o yaml | yq -e '.endpoints[0]')" upgrade-k8s --to {{ version }}
+
+[confirm('Upgrade node ' + node + ' [y|N] ?')]
+[doc('Upgrade Talos version on a node')]
+upgrade-node node *args:
+    talosctl -n "{{ node }}" upgrade -i "$(just talos machine-image)" -m powercycle --timeout=10m {{ args }}
+
+[private]
+schematic-file node="":
+    file="{{ source_directory() }}/schematic.yaml.j2"
+    if [[ -n "{{ node }}" ]]; then
+        for f in "{{ source_directory() }}"/nodes/*/"{{ node }}".schematic.yaml.j2; do
+            [[ -f "$f" ]] && file="$f"
+        done
+    fi
+    echo "$file"
 
 [private]
 schematic-id:
-    curl -sX POST --data-binary @<(just template "{{ source_directory() }}/schematic.yaml.j2") "https://factory.talos.dev/schematics" \
-        | jq -r '.id'
+    curl -sX POST \
+        --data-binary @<(just template "{{ source_directory() }}/schematic.yaml.j2") \
+        "https://factory.talos.dev/schematics" \
+            | jq -r '.id'
+
+[private]
+machine-image node="":
+    just template "{{ source_directory() }}/cluster.yaml.j2" -D "schematic=$(just talos internal schematic-id)" | yq -r -e 'select(.kind == "UnattendedInstallConfig") | .installer.image'
+
+[confirm('Regenerate ALL Talos secrets (overwrites secrets.sops.yaml + talosconfig) [y|N] ?')]
+[doc('Generate a fresh secrets bundle and talosconfig')]
+[script]
+gen-secrets:
+    tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+    talosctl gen secrets -o "$tmp/secrets.yaml"
+    # talosconfig needs the plaintext bundle (base64 form, as generated)
+    talosctl gen config "internal" "https://k8s.zynthovian.xyz:6443" \
+        --with-secrets "$tmp/secrets.yaml" --output-types talosconfig -o "$tmp/talosconfig"
+    yq -i '(.certs.k8s.crt, .certs.k8s.key, .certs.k8saggregator.crt, .certs.k8saggregator.key, .certs.k8sserviceaccount.key) |= @base64d' "$tmp/secrets.yaml"
+    sops -e --filename-override talos/secrets.sops.yaml "$tmp/secrets.yaml" \
+        > "{{ source_directory() }}/secrets.sops.yaml"
+    talosctl --talosconfig "$tmp/talosconfig" config endpoint 172.22.0.9
+    install -m 600 "$tmp/talosconfig" "{{ justfile_directory() }}/talosconfig"
+    just log info "Regenerated secrets" cluster "internal"
+
+[doc('Rebuild talosconfig from existing secrets.sops.yaml (no new secrets)')]
+[script]
+gen-talosconfig:
+    tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+    sops -d "{{ source_directory() }}/secrets.sops.yaml" > "$tmp/secrets.yaml"
+    # undo the PEM decoding gen-secrets applied; talosctl expects base64
+    yq -i '(.certs.k8s.crt, .certs.k8s.key, .certs.k8saggregator.crt, .certs.k8saggregator.key, .certs.k8sserviceaccount.key) |= @base64' "$tmp/secrets.yaml"
+    talosctl gen config "internal" "https://k8s.zynthovian.xyz:6443" \
+        --with-secrets "$tmp/secrets.yaml" --output-types talosconfig -o "$tmp/talosconfig"
+    talosctl --talosconfig "$tmp/talosconfig" config endpoint 172.22.0.9
+    install -m 600 "$tmp/talosconfig" "{{ justfile_directory() }}/talosconfig"
+    just log info "Rebuilt talosconfig" cluster "internal"
+
