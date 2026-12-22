@@ -32,20 +32,20 @@ spec:
     name: cluster-flux-public
     namespace: flux-system
   targetNamespace: kube-system
----
+# ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: cilium-clusterwide-policies
-  labels:
-    sops-decryption: disabled
-spec:
-  interval: 1h
-  path: ./kubernetes/apps/kube-system/cilium/policy
-  prune: true
-  sourceRef:
-    kind: GitRepository
-    name: cluster-flux-public
-    namespace: flux-system
-  targetNamespace: kube-system
+# apiVersion: kustomize.toolkit.fluxcd.io/v1
+# kind: Kustomization
+# metadata:
+#   name: cilium-clusterwide-policies
+#   labels:
+#     sops-decryption: disabled
+# spec:
+#   interval: 1h
+#   path: ./kubernetes/apps/kube-system/cilium/policy
+#   prune: true
+#   sourceRef:
+#     kind: GitRepository
+#     name: cluster-flux-public
+#     namespace: flux-system
+#   targetNamespace: kube-system

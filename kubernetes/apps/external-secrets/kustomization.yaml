@@ -6,6 +6,5 @@ namespace: external-secrets
 
 resources:
   - ./namespace.yaml
-  - ./network-policy.yaml
-  # Flux Kustomizations
+  #- ./network-policy.yaml
   - ./external-secrets/ks.yaml
