@@ -6,7 +6,7 @@ metadata:
   name: external-secrets
 spec:
   interval: 1h
-  path: ./kubernetes/main/apps/external-secrets/external-secrets/app
+  path: ./kubernetes/apps/external-secrets/external-secrets/app
   prune: true
   sourceRef:
     kind: GitRepository
@@ -22,7 +22,7 @@ metadata:
   name: external-secrets-stores
 spec:
   interval: 1h
-  path: ./kubernetes/main/apps/external-secrets/external-secrets/stores
+  path: ./kubernetes/apps/external-secrets/external-secrets/stores
   prune: true
   sourceRef:
     kind: GitRepository

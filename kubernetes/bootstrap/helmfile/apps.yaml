@@ -66,66 +66,66 @@ releases:
     needs:
       - kube-system/cilium
 
-#  - name: external-secrets
-#    namespace: external-secrets
-#    takeOwnership: true
-#    hooks:
-#      - # Wait for CRDs to be available
-#        command: kubectl
-#        args:
-#          - wait
-#          - --for=create
-#          - crd/clustersecretstores.external-secrets.io
-#          - --timeout=2m
-#        events:
-#          - postsync
-#        showlogs: true
-#      - # Apply Resources
-#        command: kubectl
-#        args:
-#          - apply
-#          - --server-side
-#          - --force-conflicts
-#          - --namespace={{ .Release.Namespace }}
-#          - --kustomize
-#          - ../../apps/{{ .Release.Namespace }}/{{ .Release.Name }}/stores
-#        events:
-#          - postsync
-#        showlogs: true
-#
-#  - name: cert-manager
-#    namespace: cert-manager
-#    inherit:
-#      - template: default
-#    takeOwnership: true
-#
+  - name: external-secrets
+    namespace: external-secrets
+    takeOwnership: true
+    hooks:
+      - # Wait for CRDs to be available
+        command: kubectl
+        args:
+          - wait
+          - --for=create
+          - crd/clustersecretstores.external-secrets.io
+          - --timeout=2m
+        events:
+          - postsync
+        showlogs: true
+      - # Apply Resources
+        command: kubectl
+        args:
+          - apply
+          - --server-side
+          - --force-conflicts
+          - --namespace={{ .Release.Namespace }}
+          - --kustomize
+          - ../../apps/{{ .Release.Namespace }}/{{ .Release.Name }}/stores
+        events:
+          - postsync
+        showlogs: true
+
+  - name: cert-manager
+    namespace: cert-manager
+    inherit:
+      - template: default
+    takeOwnership: true
+
   - name: flux-operator
     namespace: flux-system
 
   - name: flux-instance
     namespace: flux-system
-    # hooks:
-    #   - # Wait for CRDs to be available
-    #     command: kubectl
-    #     args:
-    #       - wait
-    #       - --for=create
-    #       - crd/kustomizations.kustomize.toolkit.fluxcd.io
-    #       - --timeout=2m
-    #     events:
-    #       - postsync
-    #     showlogs: true
-    #   - # Apply Resources
-    #     command: kubectl
-    #     args:
-    #       - apply
-    #       - --namespace={{ .Release.Namespace }}
-    #       - --server-side
-    #       - --force-conflicts
-    #       - --kustomize
-    #       - ../../apps/{{ .Release.Namespace }}/{{ .Release.Name }}/roots
-    #     events:
-    #       - postsync
-    #     showlogs: true
+    hooks:
+      - # Wait for CRDs to be available
+        command: kubectl
+        args:
+          - wait
+          - --for=create
+          - crd/kustomizations.kustomize.toolkit.fluxcd.io
+          - --timeout=2m
+        events:
+          - postsync
+        showlogs: true
+      - # Apply Resources
+        command: kubectl
+        args:
+          - apply
+          - --namespace={{ .Release.Namespace }}
+          - --server-side
+          - --force-conflicts
+          - --kustomize
+          - ../../apps/{{ .Release.Namespace }}/{{ .Release.Name }}/roots
+        events:
+          - postsync
+        showlogs: true
     needs:
       - flux-system/flux-operator
