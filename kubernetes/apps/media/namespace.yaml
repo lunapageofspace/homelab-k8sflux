@@ -7,5 +7,6 @@ metadata:
     kustomize.toolkit.fluxcd.io/prune: disabled
   labels:
     vpn.home.arpa/tunnel: ivpn
+    pod-security.kubernetes.io/enforce: privileged
     pod-security.kubernetes.io/audit: baseline
     pod-security.kubernetes.io/warn: baseline
