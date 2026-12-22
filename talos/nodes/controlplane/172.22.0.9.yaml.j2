@@ -14,3 +14,15 @@ provisioning:
     diskSelector:
         match: disk.dev_path == "/dev/vda"
     wipe: false
+---
+apiVersion: v1alpha1
+kind: BondConfig
+name: bond0
+links:
+  - enp1s0
+bondMode: active-backup
+mtu: 1500
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: bond0
