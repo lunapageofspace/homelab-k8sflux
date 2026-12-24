@@ -17,7 +17,7 @@ cluster:
             crt: ref+sops://talos/secrets.sops.yaml#certs/etcd/crt
             key: ref+sops://talos/secrets.sops.yaml#certs/etcd/key
         advertisedSubnets:
-            - 172.22.0.0/24
+            - 172.22.1.0/24
         extraArgs:
             listen-metrics-urls: http://0.0.0.0:2381
 ---
