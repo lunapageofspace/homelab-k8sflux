@@ -12,7 +12,7 @@ spec:
     type: Kubernetes
     kubernetes:
       envoyDeployment:
-        replicas: 2
+        replicas: 1
         container:
           image: mirror.gcr.io/envoyproxy/envoy:v1.39.1
           # imageRepository: mirror.gcr.io/envoyproxy/envoy
@@ -43,37 +43,37 @@ spec:
     kind: EnvoyProxy
     name: envoy
     namespace: network
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/gateway_v1.json
-apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
-metadata:
-  name: envoy-external
-  annotations:
-    external-dns.alpha.kubernetes.io/target: &hostname external.zynthovian.xyz
-spec:
-  gatewayClassName: envoy
-  infrastructure:
-    annotations:
-      external-dns.alpha.kubernetes.io/hostname: *hostname
-      lbipam.cilium.io/ips: 10.250.0.2
-  listeners:
-    - name: http
-      protocol: HTTP
-      port: 80
-      allowedRoutes:
-        namespaces:
-          from: Same
-    - name: https
-      protocol: HTTPS
-      port: 443
-      allowedRoutes:
-        namespaces:
-          from: All
-      tls:
-        certificateRefs:
-          - kind: Secret
-            name: zynthovian-xyz-tls
+# ---
+# # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/gateway_v1.json
+# apiVersion: gateway.networking.k8s.io/v1
+# kind: Gateway
+# metadata:
+#   name: envoy-external
+#   annotations:
+#     external-dns.alpha.kubernetes.io/target: &hostname external.zynthovian.xyz
+# spec:
+#   gatewayClassName: envoy
+#   infrastructure:
+#     annotations:
+#       external-dns.alpha.kubernetes.io/hostname: *hostname
+#       lbipam.cilium.io/ips: 10.250.0.2
+#   listeners:
+#     - name: http
+#       protocol: HTTP
+#       port: 80
+#       allowedRoutes:
+#         namespaces:
+#           from: Same
+#     - name: https
+#       protocol: HTTPS
+#       port: 443
+#       allowedRoutes:
+#         namespaces:
+#           from: All
+#       tls:
+#         certificateRefs:
+#           - kind: Secret
+#             name: zynthovian-xyz-tls
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/gateway_v1.json
 apiVersion: gateway.networking.k8s.io/v1
