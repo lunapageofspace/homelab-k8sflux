@@ -44,6 +44,6 @@ spec:
       peers:
         - name: unifi
           peerASN: 64627
-          peerAddress: 172.22.0.1
+          peerAddress: 172.22.0.254
           peerConfigRef:
             name: l3-bgp-peer-config
