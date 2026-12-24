@@ -1,7 +1,7 @@
 .direnv
 .decrypted~*
 .private/
-kubeconfig
+kubeconfig*
 talosconfig
 kubernetes/main/applications/***
 *.sql.gz

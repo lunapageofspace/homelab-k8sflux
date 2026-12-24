@@ -93,7 +93,7 @@ gen-secrets:
     yq -i '(.certs.k8s.crt, .certs.k8s.key, .certs.k8saggregator.crt, .certs.k8saggregator.key, .certs.k8sserviceaccount.key) |= @base64d' "$tmp/secrets.yaml"
     sops -e --filename-override talos/secrets.sops.yaml "$tmp/secrets.yaml" \
         > "{{ source_directory() }}/secrets.sops.yaml"
-    talosctl --talosconfig "$tmp/talosconfig" config endpoint 172.22.0.9
+    talosctl --talosconfig "$tmp/talosconfig" config endpoint 172.22.1.5
     install -m 600 "$tmp/talosconfig" "{{ justfile_directory() }}/talosconfig"
     just log info "Regenerated secrets" cluster "internal"
 
@@ -106,7 +106,7 @@ gen-talosconfig:
     yq -i '(.certs.k8s.crt, .certs.k8s.key, .certs.k8saggregator.crt, .certs.k8saggregator.key, .certs.k8sserviceaccount.key) |= @base64' "$tmp/secrets.yaml"
     talosctl gen config "internal" "https://k8s.zynthovian.xyz:6443" \
         --with-secrets "$tmp/secrets.yaml" --output-types talosconfig -o "$tmp/talosconfig"
-    talosctl --talosconfig "$tmp/talosconfig" config endpoint 172.22.0.9
+    talosctl --talosconfig "$tmp/talosconfig" config endpoint 172.22.1.5
     install -m 600 "$tmp/talosconfig" "{{ justfile_directory() }}/talosconfig"
     just log info "Rebuilt talosconfig" cluster "internal"
 
