@@ -34,7 +34,7 @@ spec:
     - # Add Kustomization defaults for all child Kustomizations.
       patch: |-
         - op: add
-          path: /spec/patches/
+          path: /spec/patches
           value:
             - patch: |-
                 apiVersion: kustomize.toolkit.fluxcd.io/v1
