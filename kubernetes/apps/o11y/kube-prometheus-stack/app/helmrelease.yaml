@@ -58,21 +58,22 @@ spec:
         scrapeConfigSelectorNilUsesHelmValues: false
         serviceMonitorSelectorNilUsesHelmValues: false
         retention: 30d
-        retentionSize: 5GB
+        retentionSize: 9GiB
         resources:
           requests:
             cpu: 100m
           limits:
-            memory: 2000Mi
+            memory: 4Gi
         storageSpec:
           volumeClaimTemplate:
             spec:
               storageClassName: longhorn
               resources:
                 requests:
-                  storage: 5Gi
+                  storage: 10Gi
     prometheus-node-exporter:
       fullnameOverride: node-exporter
+      namespaceOverride: node-exporter
     kube-state-metrics:
       fullnameOverride: kube-state-metrics
     grafana:

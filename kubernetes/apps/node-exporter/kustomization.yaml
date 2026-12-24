@@ -1,0 +1,10 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: node-exporter
+
+# Workloads are deployed by kube-prometheus-stack (o11y) via
+# prometheus-node-exporter.namespaceOverride;
+resources:
+  - ./namespace.yaml
