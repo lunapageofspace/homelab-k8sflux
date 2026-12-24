@@ -52,7 +52,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
     service:
       app:
-        type: LoadBalancer
+        type: ClusterIP
         externalTrafficPolicy: Local
         ports:
           http:
